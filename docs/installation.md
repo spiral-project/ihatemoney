@@ -8,11 +8,11 @@ Maintained by the Ihatemoney team:
 2.  [Via Yunohost](https://github.com/YunoHost-Apps/ihatemoney_ynh) (a
     server operating system aiming to make self-hosting accessible to
     anyone)
-3.  {ref}`cloud`
-4.  {ref}`manual-installation`
+3.  {ref}`manual-installation`
 
 Maintained by third parties:
 
+-   {ref}`cloud`
 -   [Via the MASH Ansible playbook](https://github.com/mother-of-all-self-hosting/mash-playbook/blob/main/components/ihatemoney/README.md)
     (deploys Ihatemoney and other self-hosted services as Docker
     containers)
