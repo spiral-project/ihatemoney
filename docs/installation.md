@@ -2,12 +2,20 @@
 
 There are multiple ways to install «Ihatemoney» on your system :
 
+Maintained by the Ihatemoney team:
+
 1.  {ref}`docker`
 2.  [Via Yunohost](https://github.com/YunoHost-Apps/ihatemoney_ynh) (a
     server operating system aiming to make self-hosting accessible to
     anyone)
 3.  {ref}`cloud`
 4.  {ref}`manual-installation`
+
+Maintained by third parties:
+
+-   [Via the MASH Ansible playbook](https://github.com/mother-of-all-self-hosting/mash-playbook/blob/main/components/ihatemoney/README.md)
+    (deploys Ihatemoney and other self-hosted services as Docker
+    containers)
 
 
 :::{note}
