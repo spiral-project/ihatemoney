@@ -17,7 +17,7 @@ class Singleton(type):
 class CurrencyConverter(metaclass=Singleton):
     # Get exchange rates
     no_currency = "XXX"
-    api_url = "https://api.exchangerate.host/latest?base=USD"
+    api_url = "https://open.er-api.com/v6/latest/USD"
 
     def __init__(self):
         pass
@@ -25,7 +25,7 @@ class CurrencyConverter(metaclass=Singleton):
     @cached(cache=TTLCache(maxsize=1, ttl=86400))
     def get_rates(self):
         try:
-            rates = requests.get(self.api_url).json()["rates"]
+            rates = requests.get(self.api_url, timeout=10).json()["rates"]
         except Exception:
             warnings.warn(
                 f"Call to {self.api_url} failed: {traceback.format_exc(limit=0).strip()}"
