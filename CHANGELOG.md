@@ -5,7 +5,8 @@ This document describes changes between each past release.
 ## 7.2.2 (unreleased)
 ---------------------
 
-- Nothing changed yet.
+### Fixed
+- Fix currency conversion: exchangerate.host now requires an API key, use open.er-api.com instead (#1443)
 
 
 ## 7.2.1 (2026-08-07)
