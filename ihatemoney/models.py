@@ -350,7 +350,7 @@ class Project(db.Model):
 
     def get_pretty_bills(self, export_format="json"):
         """Return a list of project's bills with pretty formatting"""
-        bills = self.get_bills()
+        bills = self.get_bills().options(orm.selectinload(Bill.payer))
         pretty_bills = []
         for bill in bills:
             if export_format == "json":
@@ -365,8 +365,8 @@ class Project(db.Model):
                     "amount": round(bill.amount, 2),
                     "currency": bill.original_currency,
                     "date": str(bill.date),
-                    "payer_name": Person.query.get(bill.payer_id).name,
-                    "payer_weight": Person.query.get(bill.payer_id).weight,
+                    "payer_name": bill.payer.name,
+                    "payer_weight": bill.payer.weight,
                     "owers": owers,
                 }
             )

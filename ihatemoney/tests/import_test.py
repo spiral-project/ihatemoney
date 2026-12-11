@@ -2,8 +2,9 @@ import copy
 import json
 
 import pytest
+from sqlalchemy import event
 
-from ihatemoney.models import BillType
+from ihatemoney.models import BillType, db
 from ihatemoney.tests.common.ihatemoney_testcase import IhatemoneyTestCase
 from ihatemoney.utils import list_of_dicts2csv, list_of_dicts2json
 
@@ -706,6 +707,46 @@ class TestExport(IhatemoneyTestCase):
 
         for i, line in enumerate(expected):
             assert set(line.split(",")) == set(received_lines[i].strip("\r").split(","))
+
+    def test_export_queries_do_not_grow_with_bills(self):
+        self.post_project("raclette")
+        self.client.post("/raclette/members/add", data={"name": "zorglub"})
+        self.client.post("/raclette/members/add", data={"name": "jeanne"})
+
+        def add_bills(count):
+            for number in range(count):
+                self.client.post(
+                    "/raclette/add",
+                    data={
+                        "date": "2016-12-31",
+                        "bill_type": "Expense",
+                        "what": f"bill {number}",
+                        "payer": number % 2 + 1,
+                        "payed_for": [1, 2],
+                        "amount": "10.0",
+                    },
+                )
+
+        def count_queries():
+            statements = []
+
+            def record(conn, cursor, statement, parameters, context, executemany):
+                statements.append(statement)
+
+            event.listen(db.engine, "before_cursor_execute", record)
+            try:
+                resp = self.client.get("/raclette/export/bills.json")
+            finally:
+                event.remove(db.engine, "before_cursor_execute", record)
+            assert resp.status_code == 200
+            return len(statements)
+
+        add_bills(2)
+        few = count_queries()
+        add_bills(4)
+        many = count_queries()
+
+        assert many == few
 
 
 @pytest.mark.usefixtures("import_data_6_0")
