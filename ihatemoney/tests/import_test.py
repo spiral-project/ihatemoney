@@ -776,3 +776,25 @@ def test_csv2list_of_dicts_plain_bills():
     bills = csv2list_of_dicts(BytesIO(csv_data.encode("utf-8")))
     assert len(bills) == 1
     assert bills[0]["owers"] == ["zorglub", "tata"]
+
+
+def test_csv2list_of_dicts_bill_named_like_table_header():
+    # A bill named like a following table's first column must not end
+    # the import; only the full table header does.
+    csv_data = (
+        "what,amount,date,payer_name,payer_weight,owers\n"
+        '"Lunch",10,2017-01-01,"jeanne",1,"tata"\n'
+        '"currencyname",20,2017-01-02,"jeanne",1,"tata"\n'
+        '"paymentmodename",30,2017-01-03,"jeanne",1,"tata"\n'
+        "categoryname,categoryid,icon,color\n"
+        '"food",0,"x","#000000"\n'
+        "paymentmodename,paymentmodeid,icon,color\n"
+        "currencyname,exchange_rate\n"
+        '"EUR",1\n'
+    )
+    bills = csv2list_of_dicts(BytesIO(csv_data.encode("utf-8")))
+    assert [b["what"] for b in bills] == [
+        "Lunch",
+        "currencyname",
+        "paymentmodename",
+    ]
