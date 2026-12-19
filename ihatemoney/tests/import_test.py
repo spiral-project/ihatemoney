@@ -1,11 +1,12 @@
 import copy
 import json
+from io import BytesIO
 
 import pytest
 
 from ihatemoney.models import BillType
 from ihatemoney.tests.common.ihatemoney_testcase import IhatemoneyTestCase
-from ihatemoney.utils import list_of_dicts2csv, list_of_dicts2json
+from ihatemoney.utils import csv2list_of_dicts, list_of_dicts2csv, list_of_dicts2json
 
 
 # Data exported with Ihatemoney 6.0
@@ -736,3 +737,64 @@ class TestImportCSV70(CommonTestCase.Import):
         for d in formatted_data:
             d["owers"] = ", ".join([o for o in d.get("owers", [])])
         return {"file": (list_of_dicts2csv(formatted_data), "test.csv")}
+
+
+def test_csv2list_of_dicts_cospend_export():
+    # Cospend >= 1.3.8 exports several tables in one file: members,
+    # bills, categories, payment modes, currencies. Only bills matter.
+    csv_data = (
+        "name,weight,active,color,"
+        '"tata",1,1,"#1e78c1", "jeanne",1,1,"#93b27b", \n'
+        "what,amount,date,timestamp,payer_name,payer_weight,payer_active,"
+        "owers,repeat,repeatfreq,repeatallactive,repeatuntil,categoryid,"
+        "paymentmode,paymentmodeid,comment\n"
+        '\n"red wine",200,2016-12-31,1483142400,"jeanne",1,1,'
+        '"zorglub,tata",n,1,0,,0,n,0,""\n'
+        '\n"refund",13.33,2017-01-01,1483228800,"tata",1,1,"jeanne",'
+        'n,1,0,,0,n,0,""\n'
+        "categoryname,categoryid,icon,color\n"
+        '"food",0,"x","#000000"\n'
+        "paymentmodename,paymentmodeid,icon,color\n"
+        "currencyname,exchange_rate\n"
+    )
+    bills = csv2list_of_dicts(BytesIO(csv_data.encode("utf-8")))
+    assert len(bills) == 2
+    assert bills[0]["what"] == "red wine"
+    assert bills[0]["amount"] == 200.0
+    assert bills[0]["payer_name"] == "jeanne"
+    assert bills[0]["payer_weight"] == 1.0
+    assert bills[0]["owers"] == ["zorglub", "tata"]
+    assert bills[1]["what"] == "refund"
+
+
+def test_csv2list_of_dicts_plain_bills():
+    # Older exports (and ihatemoney's own) start with the bills table.
+    csv_data = (
+        "what,amount,date,payer_name,payer_weight,owers\n"
+        '"red wine",200,2016-12-31,"jeanne",1,"zorglub, tata"\n'
+    )
+    bills = csv2list_of_dicts(BytesIO(csv_data.encode("utf-8")))
+    assert len(bills) == 1
+    assert bills[0]["owers"] == ["zorglub", "tata"]
+
+
+def test_csv2list_of_dicts_bill_named_like_table_header():
+    # A bill named like a following table's first column must not end
+    # the import; only the full table header does.
+    csv_data = (
+        "what,amount,date,payer_name,payer_weight,owers\n"
+        '"Lunch",10,2017-01-01,"jeanne",1,"tata"\n'
+        '"currencyname",20,2017-01-02,"jeanne",1,"tata"\n'
+        '"paymentmodename",30,2017-01-03,"jeanne",1,"tata"\n'
+        "categoryname,categoryid,icon,color\n"
+        '"food",0,"x","#000000"\n'
+        "paymentmodename,paymentmodeid,icon,color\n"
+        "currencyname,exchange_rate\n"
+        '"EUR",1\n'
+    )
+    bills = csv2list_of_dicts(BytesIO(csv_data.encode("utf-8")))
+    assert [b["what"] for b in bills] == [
+        "Lunch",
+        "currencyname",
+        "paymentmodename",
+    ]

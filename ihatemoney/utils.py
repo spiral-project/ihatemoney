@@ -202,19 +202,33 @@ def csv2list_of_dicts(csv_to_convert):
     a list of dictionnaries
     """
     csv_file = TextIOWrapper(csv_to_convert, encoding="utf-8")
-    reader = csv.DictReader(csv_file)
-    result = []
-    for r in reader:
-        """
-        cospend embeds various data helping (cospend) imports
-        'deleteMeIfYouWant' lines contains users
-        'categoryname' table contains categories description
-        we don't need them as we determine users and categories from bills
-        """
-        if r["what"] == "deleteMeIfYouWant":
-            continue
-        elif r["what"] == "categoryname":
+    # Cospend exports embed several tables in one file: members first
+    # (name,weight,active,color), then bills, then categories, payment
+    # modes and currencies. Older exports start directly with the bills
+    # table. We only need the bills, as users and categories are
+    # determined from them, so skip everything before the bills header
+    # and stop at the next table.
+    rows = iter(csv.reader(csv_file))
+    header = None
+    for row in rows:
+        if {"what", "amount", "payer_name", "owers"} <= set(row):
+            header = row
             break
+    if header is None:
+        raise ValueError("No bills table found in CSV file")
+    result = []
+    for row in rows:
+        if not row or row[0] == "deleteMeIfYouWant":
+            continue
+        # Match the full next-table header, not just its first column:
+        # a bill can legitimately be named e.g. "currencyname".
+        if tuple(row) in (
+            ("categoryname", "categoryid", "icon", "color"),
+            ("paymentmodename", "paymentmodeid", "icon", "color"),
+            ("currencyname", "exchange_rate"),
+        ):
+            break
+        r = dict(zip(header, row))
         # Convert a few fields to the correct type
         r["amount"] = float(r["amount"])
         r["payer_weight"] = float(r["payer_weight"])
