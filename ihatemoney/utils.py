@@ -220,7 +220,13 @@ def csv2list_of_dicts(csv_to_convert):
     for row in rows:
         if not row or row[0] == "deleteMeIfYouWant":
             continue
-        if row[0] in ("categoryname", "paymentmodename", "currencyname"):
+        # Match the full next-table header, not just its first column:
+        # a bill can legitimately be named e.g. "currencyname".
+        if tuple(row) in (
+            ("categoryname", "categoryid", "icon", "color"),
+            ("paymentmodename", "paymentmodeid", "icon", "color"),
+            ("currencyname", "exchange_rate"),
+        ):
             break
         r = dict(zip(header, row))
         # Convert a few fields to the correct type
