@@ -1,19 +1,20 @@
-
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-07-21 23:16+0200\n"
-"PO-Revision-Date: 2023-11-20 05:10+0000\n"
-"Last-Translator: Jesper <93771679+Bjorkan@users.noreply.github.com>\n"
+"PO-Revision-Date: 2026-12-20 17:40+0000\n"
+"Last-Translator: Daniel Nylander "
+"<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
 "Language: sv\n"
-"Language-Team: Swedish <https://hosted.weblate.org/projects/i-hate-"
-"money/i-hate-money/sv/>\n"
+"Language-Team: Swedish <https://hosted.weblate.org/projects/i-hate-money/i-"
+"hate-money/sv/>\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=utf-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.16.0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 #, python-format
 msgid "You have just created '%(project)s' to share your expenses"
@@ -66,11 +67,9 @@ msgstr ""
 "Det här projektet kan inte ställas in till 'ingen valuta' eftersom att "
 "det innehåller sedlar i flera olika valutor."
 
-#, fuzzy
 msgid "Cannot change project currency because currency conversion is broken"
 msgstr ""
-"Genom att ställa in en standardvaluta så aktiveras valutaväxling mellan "
-"räkningarna"
+"Projektets valuta kan inte ändras eftersom valutaomräkningen inte fungerar"
 
 msgid "Compatible with Cospend"
 msgstr "Kompatibel med Cospend"
@@ -152,9 +151,8 @@ msgstr "En länk till ett externt dokument, relaterad till den här räkningen"
 msgid "For whom?"
 msgstr "För vem?"
 
-#, fuzzy
 msgid "Bill Type"
-msgstr "Fakturaobjekt"
+msgstr "Räkningstyp"
 
 msgid "Submit"
 msgstr "Skicka in"
@@ -168,7 +166,7 @@ msgstr "Standard för projektet: %(currency)s"
 
 #, python-format
 msgid "Failed to convert from %(bill_currency)s currency to %(project_currency)s"
-msgstr ""
+msgstr "Kunde inte växla från %(bill_currency)s till %(project_currency)s"
 
 msgid "Name"
 msgstr "Namn"
@@ -251,11 +249,9 @@ msgstr ""
 msgid "Provided token is invalid"
 msgstr "Symbolen som har angivits är ogiltig"
 
-#, fuzzy, python-format
+#, python-format
 msgid "This private code is not the right one. Only %(num)d attempts left."
-msgstr ""
-"Det här lösenordet för admin är inte det rätta. Endast %(num)d försök "
-"kvar."
+msgstr "Den privata koden är fel. Endast %(num)d försök återstår."
 
 msgid "This private code is not the right one"
 msgstr "Den här privata koden är inte den rätta"
@@ -376,17 +372,14 @@ msgstr "Räkningen har blivit modifierad"
 msgid "%(lang)s is not a supported language"
 msgstr "%(lang)s är inte ett språk som stöds"
 
-#, fuzzy
 msgid "Error creating settlement bill"
-msgstr "Fel uppstod när sedeln skulle tas bort"
+msgstr "Fel när avräkningsräkningen skulle skapas"
 
-#, fuzzy
 msgid "Settlement"
-msgstr "Avbetala"
+msgstr "Avräkning"
 
-#, fuzzy
 msgid "Settlement bill has been successfully added"
-msgstr "Räkningen har lagts till"
+msgstr "Avräkningsräkningen har lagts till"
 
 msgid "Error deleting project history"
 msgstr "Fel uppstod när projektets historik skulle tas bort"
@@ -528,7 +521,7 @@ msgid "Edit this participant"
 msgstr "Redigera den här deltagaren"
 
 msgid "Save"
-msgstr ""
+msgstr "Spara"
 
 msgid "john.doe@example.com, mary.moe@site.com"
 msgstr "john.doe@exempel.com, mary.moe@sida.com"
@@ -542,9 +535,8 @@ msgstr "Inaktiverade projekthistorik"
 msgid "Enabled Project History"
 msgstr "Aktiverade projekthistorik"
 
-#, fuzzy
 msgid "History Settings Changed (legacy settings)"
-msgstr "Inställningarna för historiken har ändrats"
+msgstr "Historikinställningarna har ändrats (äldre inställningar)"
 
 #, python-format
 msgid "Bill %(name)s: %(property_name)s changed from %(before)s to %(after)s"
@@ -581,30 +573,25 @@ msgid "Bill %(name)s: removed %(owers_list_str)s from owers list"
 msgstr "Faktura %(name)s: tog bort %(owers_list_str)s från ägarlistan"
 
 msgid "Details of the bill (before the change)"
-msgstr ""
+msgstr "Uppgifter om räkningen (före ändringen)"
 
-#, fuzzy
 msgid "Details of the bill"
-msgstr "Redigera den här räkningen"
+msgstr "Uppgifter om räkningen"
 
-#, fuzzy
 msgid "Date:"
-msgstr "Datum"
+msgstr "Datum:"
 
-#, fuzzy
 msgid "Payer:"
-msgstr "Betalare"
+msgstr "Betalare:"
 
-#, fuzzy
 msgid "Amount:"
-msgstr "Summa"
+msgstr "Belopp:"
 
 msgid "Owers:"
-msgstr ""
+msgstr "Betalningsskyldiga:"
 
-#, fuzzy
 msgid "External link:"
-msgstr "Extern länk"
+msgstr "Extern länk:"
 
 msgid "This project has history disabled. New actions won't appear below."
 msgstr ""
@@ -839,13 +826,11 @@ msgstr "%(amount)s var"
 msgid "you sure?"
 msgstr "säker?"
 
-#, fuzzy
 msgid "Hide filters"
-msgstr "Identifierare:"
+msgstr "Dölj filter"
 
-#, fuzzy
 msgid "Show filters"
-msgstr "Välj fil"
+msgstr "Visa filter"
 
 msgid "Invite people"
 msgstr "Bjud in personer"
@@ -857,7 +842,7 @@ msgid "Older bills"
 msgstr "Äldre räkningar"
 
 msgid "Toggle filters"
-msgstr ""
+msgstr "Växla filtervisning"
 
 msgid "You should start by adding participants"
 msgstr "Du borde börja med att lägga till deltagare"
@@ -866,42 +851,37 @@ msgid "Add a new bill"
 msgstr "Lägg till en ny räkning"
 
 msgid "Search"
-msgstr ""
+msgstr "Sök"
 
-#, fuzzy
 msgid "Search in For what?"
-msgstr "För vad?"
+msgstr "Sök efter vad?"
 
-#, fuzzy
 msgid "Any payer"
-msgstr "Betalare"
+msgstr "Valfri betalare"
 
 msgid "Start date"
-msgstr ""
+msgstr "Startdatum"
 
-#, fuzzy
 msgid "End date"
-msgstr "Datum"
+msgstr "Slutdatum"
 
-#, fuzzy
 msgid "Amount min"
-msgstr "Summa"
+msgstr "Lägsta belopp"
 
 msgid "Min cost"
-msgstr ""
+msgstr "Lägsta kostnad"
 
-#, fuzzy
 msgid "Amount max"
-msgstr "Summa"
+msgstr "Högsta belopp"
 
 msgid "Max cost"
-msgstr ""
+msgstr "Högsta kostnad"
 
 msgid "Filter"
-msgstr ""
+msgstr "Filtrera"
 
 msgid "Clear filters"
-msgstr ""
+msgstr "Rensa filter"
 
 msgid "For what?"
 msgstr "För vad?"
@@ -1014,16 +994,14 @@ msgstr "Vem betalar?"
 msgid "To whom?"
 msgstr "Till vem?"
 
-#, fuzzy
 msgid "Settled?"
-msgstr "Avbetala"
+msgstr "Avräknad?"
 
 msgid "Click here to record that the money transfer has been done"
-msgstr ""
+msgstr "Klicka här för att registrera att överföringen har genomförts"
 
-#, fuzzy
 msgid "Register settlement"
-msgstr "Avbetala"
+msgstr "Registrera avräkning"
 
 msgid "Who?"
 msgstr "Vem?"
@@ -1040,20 +1018,17 @@ msgstr "återaktivera"
 msgid "Paid"
 msgstr "Betald"
 
-#, fuzzy
 msgid "Expenses"
-msgstr "Kostnader per månad"
+msgstr "Utgifter"
 
 msgid "Direct transfer"
-msgstr ""
+msgstr "Direktöverföring"
 
-#, fuzzy
 msgid "Received"
-msgstr "återaktivera"
+msgstr "Mottaget"
 
-#, fuzzy
 msgid "Expenses by month"
-msgstr "Kostnader per månad"
+msgstr "Utgifter per månad"
 
 msgid "Period"
 msgstr "Punkt"
@@ -1273,4 +1248,3 @@ msgstr "Punkt"
 
 #~ msgid "From IP"
 #~ msgstr "Från IP"
-
