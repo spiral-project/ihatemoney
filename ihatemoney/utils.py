@@ -215,8 +215,9 @@ def join_owers(names):
 def split_owers(value):
     """Split a CSV owers cell back into names.
 
-    Older exports join names with plain commas; those still parse the
-    same way, while quoted names keep their commas.
+    Quoted names keep their commas. Only used for files carrying an
+    ower_weights column, i.e. exports new enough to quote names;
+    older files are split plainly so quotes in a name stay literal.
     """
     rows = list(csv.reader([value], skipinitialspace=True))
     return [name.strip() for name in rows[0]] if rows else []
@@ -228,6 +229,9 @@ def csv2list_of_dicts(csv_to_convert):
     """
     csv_file = TextIOWrapper(csv_to_convert, encoding="utf-8")
     reader = csv.DictReader(csv_file)
+    # Exports with ower_weights quote names containing commas; older
+    # ones joined plainly, so a name like '"Jo"' kept its quotes.
+    has_ower_weights = "ower_weights" in (reader.fieldnames or [])
     result = []
     for r in reader:
         """
@@ -243,7 +247,10 @@ def csv2list_of_dicts(csv_to_convert):
         # Convert a few fields to the correct type
         r["amount"] = float(r["amount"])
         r["payer_weight"] = float(r["payer_weight"])
-        r["owers"] = split_owers(r["owers"])
+        if has_ower_weights:
+            r["owers"] = split_owers(r["owers"])
+        else:
+            r["owers"] = [o.strip() for o in r["owers"].split(",")]
         if r.get("ower_weights"):
             r["ower_weights"] = [w.strip() for w in r["ower_weights"].split(",")]
         result.append(r)

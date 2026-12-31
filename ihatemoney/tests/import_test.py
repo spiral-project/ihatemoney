@@ -883,6 +883,35 @@ class TestImportOwerWeights(IhatemoneyTestCase):
 
         assert self.member_weights("groceries") == {"Alice": 1.0, "Bob": 1.0}
 
+    def test_old_format_csv_keeps_quoted_name_distinct(self):
+        # Old exports joined owers with plain commas and no
+        # ower_weights column, so the quotes in '"Jo"' are part of
+        # the name, not CSV syntax. It must not merge with Jo.
+        data = [
+            {
+                "date": "2026-11-01",
+                "what": "Groceries",
+                "amount": 30.0,
+                "bill_type": "Expense",
+                "currency": "XXX",
+                "payer_name": "Bob",
+                "payer_weight": 1.0,
+                "owers": '"Jo", Jo',
+            }
+        ]
+        self.import_file("groceries", "test.csv", list_of_dicts2csv(data))
+
+        assert self.member_weights("groceries") == {
+            '"Jo"': 1.0,
+            "Jo": 1.0,
+            "Bob": 1.0,
+        }
+        assert self.member_balances("groceries") == {
+            '"Jo"': -15.0,
+            "Jo": -15.0,
+            "Bob": 30.0,
+        }
+
 
 class TestGetMembers:
     def bill(self, owers, payer_name="Bob", payer_weight=1.0, ower_weights=None):
