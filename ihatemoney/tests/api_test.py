@@ -397,6 +397,23 @@ class TestAPI(IhatemoneyTestCase):
         self.assertStatus(200, req)
         assert "[]\n" == req.data.decode("utf-8")
 
+    def test_member_edition_keeps_omitted_fields(self):
+        self.api_create("raclette")
+        self.api_add_member("raclette", "Zorglub", weight=2)
+        auth = self.get_basic_auth("raclette")
+        url = "/api/projects/raclette/members/1"
+
+        # renaming keeps the weight and the activation status
+        req = self.client.put(url, data={"name": "Jeanne"}, headers=auth)
+        self.assertStatus(200, req)
+        assert req.json == {"id": 1, "name": "Jeanne", "weight": 2, "activated": True}
+
+        # changing the weight keeps a deactivated member deactivated
+        self.client.put(url, data={"name": "Jeanne", "activated": False}, headers=auth)
+        req = self.client.put(url, data={"name": "Jeanne", "weight": 3}, headers=auth)
+        self.assertStatus(200, req)
+        assert req.json == {"id": 1, "name": "Jeanne", "weight": 3, "activated": False}
+
     def test_bills(self):
         # create a project
         self.api_create("raclette")
