@@ -198,6 +198,30 @@ def list_of_dicts2csv(dict_to_convert):
     return csv_file
 
 
+def join_owers(names):
+    """Join ower names for a CSV cell, quoting names with commas.
+
+    Without quoting, "Lee, Jr." would read back as two owers and the
+    parallel ower_weights would no longer line up.
+    """
+    return ", ".join(
+        '"{}"'.format(name.replace('"', '""'))
+        if any(char in name for char in ',"\n\r')
+        else name
+        for name in names
+    )
+
+
+def split_owers(value):
+    """Split a CSV owers cell back into names.
+
+    Older exports join names with plain commas; those still parse the
+    same way, while quoted names keep their commas.
+    """
+    rows = list(csv.reader([value], skipinitialspace=True))
+    return [name.strip() for name in rows[0]] if rows else []
+
+
 def csv2list_of_dicts(csv_to_convert):
     """Take a csv in-memory file and turns it into
     a list of dictionnaries
@@ -219,7 +243,7 @@ def csv2list_of_dicts(csv_to_convert):
         # Convert a few fields to the correct type
         r["amount"] = float(r["amount"])
         r["payer_weight"] = float(r["payer_weight"])
-        r["owers"] = [o.strip() for o in r["owers"].split(",")]
+        r["owers"] = split_owers(r["owers"])
         if r.get("ower_weights"):
             r["ower_weights"] = [w.strip() for w in r["ower_weights"].split(",")]
         result.append(r)

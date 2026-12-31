@@ -801,6 +801,41 @@ class TestImportOwerWeights(IhatemoneyTestCase):
         assert self.member_weights("groceries2") == {"Alice": 2.0, "Bob": 1.0}
         assert self.member_balances("groceries2") == {"Alice": -20.0, "Bob": 20.0}
 
+    def test_csv_round_trip_keeps_weights_when_name_has_comma(self):
+        # A comma in a name must not split it into two owers, which
+        # would also misalign the weights and drop Kim's.
+        self.post_project("groceries")
+        self.client.post(
+            "/groceries/members/add", data={"name": "Lee, Jr.", "weight": 2}
+        )
+        self.client.post("/groceries/members/add", data={"name": "Kim", "weight": 3})
+        self.client.post("/groceries/members/add", data={"name": "Bob"})
+        self.client.post(
+            "/groceries/add",
+            data={
+                "date": "2026-11-01",
+                "bill_type": "Expense",
+                "what": "Groceries",
+                "payer": 3,
+                "payed_for": [1, 2],
+                "amount": "50",
+            },
+        )
+        resp = self.client.get("/groceries/export/bills.csv")
+
+        self.import_file("groceries2", "test.csv", io.BytesIO(resp.data))
+
+        assert self.member_weights("groceries2") == {
+            "Lee, Jr.": 2.0,
+            "Kim": 3.0,
+            "Bob": 1.0,
+        }
+        assert self.member_balances("groceries2") == {
+            "Lee, Jr.": -20.0,
+            "Kim": -30.0,
+            "Bob": 50.0,
+        }
+
     def test_import_twice_does_not_duplicate_bills(self):
         # Ower order in dedupe is #1483's scope; a single ower keeps the
         # comparison order-free, so this pins that ower_weights itself

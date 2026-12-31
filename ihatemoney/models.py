@@ -26,6 +26,7 @@ from ihatemoney.utils import (
     generate_password_hash,
     get_members,
     get_owers_label,
+    join_owers,
     same_bill,
 )
 from ihatemoney.versioning import (
@@ -356,7 +357,7 @@ class Project(db.Model):
             owers = [ower.name for ower in bill.owers]
             weights = [ower.weight for ower in bill.owers]
             if export_format != "json":
-                owers = ", ".join(owers)
+                owers = join_owers(owers)
                 weights = ", ".join(str(weight) for weight in weights)
 
             pretty_bills.append(
