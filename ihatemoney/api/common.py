@@ -106,7 +106,11 @@ class APIMemberForm(MemberForm):
     activated = BooleanField(false_values=("false", "", "False"))
 
     def save(self, project, person):
-        person.activated = self.activated.data
+        # A field missing from the request keeps its value instead of the form default
+        if self.activated.raw_data:
+            person.activated = self.activated.data
+        if not self.weight.raw_data:
+            self.weight.data = person.weight
         return super().save(project, person)
 
 

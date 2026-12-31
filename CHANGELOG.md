@@ -5,7 +5,8 @@ This document describes changes between each past release.
 ## 7.2.2 (unreleased)
 ---------------------
 
-- Nothing changed yet.
+### Fixed
+- Keep the weight and activation status of a participant when an API update does not include them (#1259)
 
 
 ## 7.2.1 (2026-08-07)
