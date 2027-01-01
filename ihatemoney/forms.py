@@ -277,6 +277,13 @@ class ProjectForm(EditProjectForm):
 
     def validate_id(self, field):
         self.id.data = slugify(field.data)
+        if not self.id.data:
+            raise ValidationError(
+                _(
+                    "This identifier does not contain any usable letters or "
+                    "numbers. Please choose a new identifier"
+                )
+            )
         if (self.id.data == "dashboard") or Project.query.get(self.id.data):
             message = _(
                 'A project with this identifier ("%(project)s") already exists. '

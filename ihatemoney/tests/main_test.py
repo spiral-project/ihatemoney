@@ -20,6 +20,7 @@ from ihatemoney.tests.common.ihatemoney_testcase import BaseTestCase, Ihatemoney
 from ihatemoney.utils import (
     eval_arithmetic_expression,
     get_owers_label,
+    slugify,
 )
 
 # Unset configuration file env var if previously set
@@ -715,6 +716,34 @@ class TestCurrencyConverter:
 
 
 class TestUtils:
+    @pytest.mark.parametrize(
+        "value,expected",
+        [
+            # Plain ASCII identifiers are unchanged.
+            ("raclette", "raclette"),
+            ("My Project", "my-project"),
+            ("my_project", "my_project"),
+            # Accents that decompose under NFKD.
+            ("Crème brûlée", "creme-brulee"),
+            ("déjà vu", "deja-vu"),
+            # Letters that do not decompose must still be transliterated,
+            # not kept as-is (issue #1368).
+            ("słoneczniki", "sloneczniki"),
+            ("ęśąćżł", "esaczl"),
+            ("Łódź", "lodz"),
+            ("Ærø", "aero"),
+            ("Straße", "strasse"),
+            ("Œuvre", "oeuvre"),
+            # Nothing usable left: empty slug, rejected by the form.
+            ("!!!", ""),
+            ("北京", ""),
+            # No leading/trailing hyphens.
+            ("  --Hello   World--  ", "hello-world"),
+        ],
+    )
+    def test_slugify(self, value, expected):
+        assert slugify(value) == expected
+
     def test_eval_arithmetic_expression(self):
         assert eval_arithmetic_expression("32.3") == 32.3
         assert eval_arithmetic_expression("-(3+2/4*5-2)") == -3.5
@@ -759,3 +788,35 @@ class TestInactiveMember(IhatemoneyTestCase):
         # And styled as inactive
         assert b"inactive-member" in response.data
 
+
+class TestProjectCreationWithDiacritics(IhatemoneyTestCase):
+    def test_project_id_with_diacritics_is_slugified(self):
+        # Regression test for #1368: a project identifier containing
+        # diacritics used to be stored as-is and break the project.
+        resp = self.client.post(
+            "/create",
+            data={
+                "name": "Słoneczniki",
+                "id": "słoneczniki",
+                "password": "party",
+                "contact_email": "sloneczniki@notmyidea.org",
+                "default_currency": "PLN",
+            },
+            follow_redirects=True,
+        )
+        assert resp.status_code == 200
+        assert self.get_project("sloneczniki") is not None
+
+    def test_project_id_without_usable_characters_is_rejected(self):
+        resp = self.client.post(
+            "/create",
+            data={
+                "name": "No usable identifier",
+                "id": "!!!",
+                "password": "party",
+                "contact_email": "noid@notmyidea.org",
+                "default_currency": "XXX",
+            },
+        )
+        assert resp.status_code == 200
+        assert len(models.Project.query.all()) == 0

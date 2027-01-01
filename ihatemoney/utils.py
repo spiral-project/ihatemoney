@@ -6,6 +6,7 @@ import os
 import re
 import smtplib
 import socket
+import unicodedata
 from enum import Enum
 from io import BytesIO, StringIO, TextIOWrapper
 from json import JSONEncoder, dumps
@@ -30,16 +31,54 @@ limiter = Limiter(
 )
 
 
+# Letters that NFKD does not decompose into an ASCII letter plus a combining
+# mark, mapped to their usual ASCII spelling. Without this they would either
+# survive slugify() unchanged (Python's ``\w`` is Unicode-aware) or be dropped
+# entirely, e.g. "słoneczniki" must become "sloneczniki", not "soneczniki".
+_SLUGIFY_TRANSLITERATIONS = str.maketrans(
+    {
+        "Æ": "AE",
+        "æ": "ae",
+        "Ð": "D",
+        "ð": "d",
+        "Đ": "D",
+        "đ": "d",
+        "Ħ": "H",
+        "ħ": "h",
+        "Ĳ": "IJ",
+        "ĳ": "ij",
+        "ı": "i",
+        "Ł": "L",
+        "ł": "l",
+        "Ŋ": "N",
+        "ŋ": "n",
+        "Œ": "OE",
+        "œ": "oe",
+        "Ø": "O",
+        "ø": "o",
+        "ß": "ss",
+        "Ŧ": "T",
+        "ŧ": "t",
+        "Þ": "TH",
+        "þ": "th",
+    }
+)
+
+
 def slugify(value):
     """Normalizes string, converts to lowercase, removes non-alpha characters,
     and converts spaces to hyphens.
-    """
-    if isinstance(value, str):
-        import unicodedata
 
-        value = unicodedata.normalize("NFKD", value)
-    value = str(re.sub(r"[^\w\s-]", "", value).strip().lower())
-    return re.sub(r"[-\s]+", "-", value)
+    The result only contains ASCII letters, digits, underscores and hyphens,
+    so it is safe to use as a project identifier in URLs. Characters that
+    cannot be transliterated to ASCII are dropped, which may leave an empty
+    string (callers must handle that case).
+    """
+    value = unicodedata.normalize("NFKD", str(value))
+    value = value.translate(_SLUGIFY_TRANSLITERATIONS)
+    value = value.encode("ascii", "ignore").decode("ascii")
+    value = re.sub(r"[^\w\s-]", "", value).strip().lower()
+    return re.sub(r"[-\s]+", "-", value).strip("-")
 
 
 def send_email(mail_message):
