@@ -5,7 +5,11 @@ This document describes changes between each past release.
 ## 7.2.2 (unreleased)
 ---------------------
 
-- Nothing changed yet.
+### Fixed
+- Project identifiers containing diacritics (e.g. "słoneczniki") are now
+  transliterated to ASCII ("sloneczniki") instead of being stored as-is,
+  which broke access to the project (#1368). Identifiers with no usable
+  letters or numbers are now rejected with a validation error.
 
 
 ## 7.2.1 (2026-08-07)
