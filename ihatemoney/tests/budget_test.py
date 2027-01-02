@@ -13,7 +13,7 @@ from ihatemoney.tests.common.help_functions import extract_link
 from ihatemoney.tests.common.ihatemoney_testcase import IhatemoneyTestCase
 from ihatemoney.utils import generate_password_hash
 from ihatemoney.versioning import LoggingMode
-from ihatemoney.web import build_etag
+from ihatemoney.web import build_etag, project_session_token
 
 
 class TestBudget(IhatemoneyTestCase):
@@ -1142,11 +1142,62 @@ class TestBudget(IhatemoneyTestCase):
         assert project.default_currency == new_data["default_currency"]
         assert check_password_hash(project.password, new_data["password"])
 
-        # Editing a project with a wrong email address should fail
+        # Changing the private code invalidates the session cookie, so
+        # re-authenticate with the new code before editing again.
+        self.login("raclette", new_data["password"])
+        with self.client.session_transaction() as sess:
+            assert sess["project_tokens"]["raclette"] == project_session_token(
+                self.get_project("raclette")
+            )
         new_data["contact_email"] = "wrong_email"
+        new_data["current_password"] = new_data["password"]
 
         resp = self.client.post("/raclette/edit", data=new_data)
         assert "Invalid email address" in resp.data.decode("utf-8")
+
+    def test_changing_private_code_invalidates_session_cookies(self):
+        self.post_project("raclette")
+        self.post_project("tartiflette")
+        with self.client.session_transaction() as sess:
+            assert "raclette" in sess["projects"]
+            assert "tartiflette" in sess["projects"]
+
+        resp = self.client.post(
+            "/raclette/edit",
+            data={
+                "name": "Raclette",
+                "contact_email": "raclette@notmyidea.org",
+                "current_password": "raclette",
+                "password": "newcode",
+                "logging_preference": LoggingMode.ENABLED.value,
+                "default_currency": "XXX",
+            },
+        )
+        assert resp.status_code == 302
+
+        # The old session cookie must no longer grant access to raclette,
+        # while an unrelated project in the same session stays accessible.
+        resp = self.client.get("/raclette/")
+        assert resp.status_code == 303
+        assert "/authenticate?project_id=raclette" in resp.headers["Location"]
+        assert self.client.get("/tartiflette/").status_code == 200
+
+        # The authenticate page must not short-circuit for a stale token
+        resp = self.client.get("/authenticate?project_id=raclette")
+        assert resp.status_code == 200
+
+        # Authenticating with the new private code restores access
+        resp = self.client.post(
+            "/authenticate",
+            data={"id": "raclette", "password": "newcode"},
+            follow_redirects=False,
+        )
+        assert resp.status_code == 302
+        assert "/raclette/" in resp.headers["Location"]
+        assert self.client.get("/raclette/").status_code == 200
+        # With a valid token the authenticate page redirects to the project
+        resp = self.client.get("/authenticate?project_id=raclette")
+        assert resp.status_code == 302
 
     def test_dashboard(self):
         # test that the dashboard is deactivated by default

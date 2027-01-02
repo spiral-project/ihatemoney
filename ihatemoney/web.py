@@ -11,6 +11,7 @@ and `add_project_id` for a quick overview)
 
 import datetime
 import hashlib
+import hmac
 import json
 import os
 from functools import wraps
@@ -144,6 +145,23 @@ def add_template_variables():
     return {"SITE_NAME": current_app.config.get("SITE_NAME")}
 
 
+def project_session_token(project):
+    """Opaque value derived from the project's private code hash.
+
+    Stored in ``session["project_tokens"]`` so changing the private code
+    invalidates existing cookies without altering the project name display.
+    """
+    return hashlib.sha256(project.password.encode("utf-8")).hexdigest()
+
+
+def is_authorized_for_project(project):
+    """Check whether the session holds a valid token for ``project``."""
+    stored = session.get("project_tokens", {}).get(project.id)
+    return isinstance(stored, str) and hmac.compare_digest(
+        stored, project_session_token(project)
+    )
+
+
 @main.url_value_preprocessor
 def pull_project(endpoint, values):
     """When a request contains a project_id value, transform it directly
@@ -168,7 +186,7 @@ def pull_project(endpoint, values):
         is_feed = endpoint == "main.feed"
         is_demo = project_id == "demo"
         if (
-            project.id in session.get("projects", {})
+            is_authorized_for_project(project)
             or has_claim(session, "is_admin")
             or is_invitation
             or is_feed
@@ -244,6 +262,11 @@ def set_authorized_project(project: Project):
     else:
         # add the project on the top of the list
         session["projects"] = {**new_project, **session["projects"]}
+    # Store a derived token so changing the private code invalidates old cookies
+    session["project_tokens"] = {
+        **session.get("project_tokens", {}),
+        project.id: project_session_token(project),
+    }
     # Set session to permanent to make language choice persist
     session.permanent = True
     session.update()
@@ -286,7 +309,7 @@ def authenticate(project_id=None):
         )
 
     # if credentials are already in session, redirect
-    if project.id in session.get("projects", {}):
+    if is_authorized_for_project(project):
         g.project = project
         return redirect(url_for(".list_bills"))
 
